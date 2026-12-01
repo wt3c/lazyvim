@@ -10,6 +10,8 @@
   `package.json` continuam com o Prettier.
 - Como a JVM leva ~8 s, o save grava na hora e o arquivo é reformatado e regravado em segundo plano. Editar durante a
   formatação descarta o resultado. `<leader>cf`, `Ctrl+Alt+L` e `Ctrl+Alt+/` também formatam de forma assíncrona.
+- `.vue` não formata no save, só pelo `<leader>cf`: no template (`{{ }}`) o CLI diverge do Reformat Code do IDE
+  (~130 linhas no `App.vue` do lista-compra) e o save desfaria a formatação do PyCharm.
 - O CLI roda com config e cache próprios (`~/.cache/nvim/jetbrains-format`), então funciona com o PyCharm aberto.
 
 ### Correção do CI

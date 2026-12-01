@@ -498,6 +498,16 @@ describe("config/jetbrains_format (estilo PyCharm)", function()
     assert.same({ "prettier", "md_table_sep" }, by_ft.markdown(buffer("b.md", "markdown")))
   end)
 
+  it("o save formata em segundo plano, exceto .vue (o CLI diverge do IDE no template)", function()
+    jb.setup()
+    local ts = buffer("a.ts", "typescript")
+    local vue = buffer("A.vue", "vue")
+    assert.is_true(vim.b[ts].jetbrains_format)
+    assert.is_false(vim.b[ts].autoformat)
+    assert.is_falsy(vim.b[vue].jetbrains_format)
+    assert.is_false(vim.b[vue].autoformat) -- nem o save síncrono do LazyVim reformata o .vue
+  end)
+
   it("gera o idea.properties com config, cache e log isolados do PyCharm aberto", function()
     local content = table.concat(vim.fn.readfile(jb.properties_file()), "\n")
     for _, key in ipairs({ "idea.config.path=", "idea.system.path=", "idea.log.path=" }) do

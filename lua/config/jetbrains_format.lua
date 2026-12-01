@@ -162,7 +162,9 @@ function M.setup()
     callback = function(args)
       if M.applies(args.buf) then
         vim.b[args.buf].autoformat = false
-        vim.b[args.buf].jetbrains_format = true
+        -- .vue só pelo `<leader>cf`: no template ({{ }}) o CLI diverge do IDE (~130 linhas no App.vue do
+        -- lista-compra, mesmo com node_modules e sem wrap de interpolação) e o save desfaria o PyCharm.
+        vim.b[args.buf].jetbrains_format = vim.bo[args.buf].filetype ~= "vue"
       end
     end,
   })
