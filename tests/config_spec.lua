@@ -235,9 +235,13 @@ describe("config/keymaps", function()
 
   it("duplica <leader>cf (formatação do LazyVim) em Ctrl+Alt+L e Ctrl+Alt+/", function()
     assert.truthy(src:find('for _, lhs in ipairs({ "<C-M-l>", "<C-M-/>", "<C-M-_>" }) do', 1, true))
-    assert.truthy(
-      src:find('vim.keymap.set({ "n", "i", "x", "s" }, lhs, function()\n    LazyVim.format({ force = true })', 1, true)
-    )
+    assert.truthy(src:find('vim.keymap.set({ "n", "i", "x", "s" }, lhs, format, { desc = "Format" })', 1, true))
+    assert.truthy(src:find('vim.keymap.set({ "n", "x" }, "<leader>cf", format, { desc = "Format" })', 1, true))
+  end)
+
+  it("no estilo PyCharm, o atalho de formatar roda assíncrono (o formatter leva segundos)", function()
+    assert.truthy(src:find("if jetbrains_format.applies(0) then\n    jetbrains_format.format(0)", 1, true))
+    assert.truthy(src:find("LazyVim.format({ force = true })", 1, true))
   end)
 
   it("alterna entre as abas (buffers) com Alt+setas", function()
