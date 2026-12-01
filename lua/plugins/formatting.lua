@@ -7,9 +7,22 @@ local function find_ruff(_, ctx)
   return require("config.python").executable("ruff", ctx.buf) or "ruff"
 end
 
+-- Web e markdown seguem o estilo do PyCharm (config/jetbrains_format.lua) quando o projeto não tem config de
+-- Prettier; com config de Prettier (padrão do time) ou sem PyCharm instalado, usam o Prettier.
+local jetbrains_format = require("config.jetbrains_format")
+
+local function pycharm_or(fallback)
+  return function(bufnr)
+    return jetbrains_format.applies(bufnr) and { "jetbrains" } or fallback
+  end
+end
+
 return {
   {
     "stevearc/conform.nvim",
+    init = function()
+      jetbrains_format.setup()
+    end,
     opts = {
       formatters_by_ft = {
         python = { "ruff_format", "ruff_organize_imports" },
@@ -20,18 +33,21 @@ return {
         bash = { "shfmt" },
         zsh = { "shfmt" },
         fish = { "fish_indent" },
-        json = { "prettier" },
-        yaml = { "prettier" },
-        javascript = { "prettier" },
-        typescript = { "prettier" },
-        javascriptreact = { "prettier" },
-        typescriptreact = { "prettier" },
-        html = { "prettier" },
-        css = { "prettier" },
-        scss = { "prettier" },
-        markdown = { "prettier", "md_table_sep" },
+        json = pycharm_or({ "prettier" }),
+        jsonc = pycharm_or({ "prettier" }),
+        yaml = pycharm_or({ "prettier" }),
+        javascript = pycharm_or({ "prettier" }),
+        typescript = pycharm_or({ "prettier" }),
+        javascriptreact = pycharm_or({ "prettier" }),
+        typescriptreact = pycharm_or({ "prettier" }),
+        vue = pycharm_or({ "prettier" }),
+        html = pycharm_or({ "prettier" }),
+        css = pycharm_or({ "prettier" }),
+        scss = pycharm_or({ "prettier" }),
+        markdown = pycharm_or({ "prettier", "md_table_sep" }),
       },
       formatters = {
+        jetbrains = jetbrains_format.formatter(),
         ruff_format = { command = find_ruff },
         ruff_organize_imports = { command = find_ruff },
         stylua = {

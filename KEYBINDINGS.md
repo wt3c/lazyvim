@@ -314,7 +314,7 @@ Marque arquivos e salte entre eles instantaneamente.
 
 - `<leader>ca` - Code action
 - `<leader>cr` - Rename symbol
-- `<leader>cf` - Format file (conform → Ruff em Python)
+- `<leader>cf` - Format file (conform → Ruff em Python; estilo PyCharm, assíncrono, em web/markdown sem Prettier)
 - `<C-A-l>` - Format file (mesmo que `<leader>cf`, padrão JetBrains — funciona também no Insert)
 - `<C-A-/>` - Format file (mesmo que `<C-A-l>`)
 - `<leader>fm` - Format file (atalho alternativo)

@@ -2,6 +2,16 @@
 
 ## Não lançado
 
+### Formatação no estilo do PyCharm
+
+- Web (TS/JS/Vue/CSS/HTML/JSON/YAML) e markdown usam o formatador de linha de comando do PyCharm (`pycharm format`,
+  esquema `Default`) em projetos sem config de Prettier. O resultado é idêntico ao Reformat Code do IDE, exceto a
+  ordem dos imports (`<leader>co` organiza). Repos com `.prettierrc`, `prettier.config.*` ou chave `prettier` no
+  `package.json` continuam com o Prettier.
+- Como a JVM leva ~8 s, o save grava na hora e o arquivo é reformatado e regravado em segundo plano. Editar durante a
+  formatação descarta o resultado. `<leader>cf`, `Ctrl+Alt+L` e `Ctrl+Alt+/` também formatam de forma assíncrona.
+- O CLI roda com config e cache próprios (`~/.cache/nvim/jetbrains-format`), então funciona com o PyCharm aberto.
+
 ### Correção do CI
 
 - Runner de testes executa só os specs desta configuração, sem os do plenary clonado em `tests/.deps`.

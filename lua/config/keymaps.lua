@@ -284,13 +284,23 @@ vim.keymap.set("n", "<leader>fm", function()
   require("conform").format({ async = true, lsp_format = "fallback" })
 end, { desc = "Format File" })
 
--- Ctrl+Alt+L: mesmo comportamento do <leader>cf do LazyVim (atalho de formatação das IDEs JetBrains),
+-- Formatar: o LazyVim.format é síncrono (timeout de 3 s); no estilo PyCharm (config/jetbrains_format.lua)
+-- o formatter leva ~8 s, então esses buffers formatam de forma assíncrona.
+local jetbrains_format = require("config.jetbrains_format")
+local function format()
+  if jetbrains_format.applies(0) then
+    jetbrains_format.format(0)
+  else
+    LazyVim.format({ force = true })
+  end
+end
+vim.keymap.set({ "n", "x" }, "<leader>cf", format, { desc = "Format" })
+
+-- Ctrl+Alt+L: mesmo comportamento do <leader>cf (atalho de formatação das IDEs JetBrains),
 -- também no Insert/Select — o callback roda sem sair do modo atual. Ctrl+Alt+/ faz o mesmo; chega como
 -- <C-M-/> ou <C-M-_> conforme o terminal (mesmo caso do Ctrl+/ nos atalhos de comentário).
 for _, lhs in ipairs({ "<C-M-l>", "<C-M-/>", "<C-M-_>" }) do
-  vim.keymap.set({ "n", "i", "x", "s" }, lhs, function()
-    LazyVim.format({ force = true })
-  end, { desc = "Format" })
+  vim.keymap.set({ "n", "i", "x", "s" }, lhs, format, { desc = "Format" })
 end
 
 -- ============================================================================

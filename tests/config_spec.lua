@@ -426,6 +426,84 @@ describe("plugins/formatting (conform)", function()
   it("Rust usa rustfmt da toolchain ativa", function()
     assert.same({ "rustfmt" }, conform.opts.formatters_by_ft.rust)
   end)
+
+  it("o formatter jetbrains chama o `format` do PyCharm num arquivo temporário, com config isolada", function()
+    local jetbrains = conform.opts.formatters.jetbrains
+    assert.is_false(jetbrains.stdin)
+    assert.same({ "format", "-allowDefaults", "$FILENAME" }, jetbrains.args)
+    assert.truthy(jetbrains.env().PYCHARM_PROPERTIES:match("idea%.properties$"))
+  end)
+end)
+
+describe("config/jetbrains_format (estilo PyCharm)", function()
+  local jb = require("config.jetbrains_format")
+  local by_ft = find_plugin(require("plugins.formatting"), "stevearc/conform.nvim").opts.formatters_by_ft
+  local dir
+
+  local function buffer(relative, filetype)
+    local path = dir .. "/" .. relative
+    vim.fn.mkdir(vim.fn.fnamemodify(path, ":h"), "p")
+    vim.fn.writefile({ "" }, path)
+    local bufnr = vim.api.nvim_create_buf(true, false)
+    vim.api.nvim_buf_set_name(bufnr, path)
+    vim.bo[bufnr].filetype = filetype
+    return bufnr
+  end
+
+  before_each(function()
+    dir = vim.fn.resolve(vim.fn.tempname())
+    vim.fn.mkdir(dir .. "/.git", "p") -- raiz do projeto: a busca por config não sobe além dela
+    vim.g.jetbrains_formatter = "true" -- executável presente em qualquer máquina
+  end)
+
+  after_each(function()
+    vim.g.jetbrains_formatter = nil
+    vim.fn.delete(dir, "rf")
+  end)
+
+  it("vale para web e markdown num projeto sem config de Prettier", function()
+    for ft, file in pairs({ typescript = "a.ts", vue = "src/A.vue", markdown = "docs/a.md", yaml = "ci.yml" }) do
+      assert.is_true(jb.applies(buffer(file, ft)), ft)
+    end
+  end)
+
+  it("não vale para Python nem Lua", function()
+    assert.is_false(jb.applies(buffer("a.py", "python")))
+    assert.is_false(jb.applies(buffer("a.lua", "lua")))
+  end)
+
+  it("respeita o Prettier do time quando o repo tem .prettierrc", function()
+    vim.fn.writefile({ "{}" }, dir .. "/.prettierrc")
+    assert.is_false(jb.applies(buffer("src/a.ts", "typescript")))
+  end)
+
+  it("respeita a chave prettier do package.json, mas não a dependência", function()
+    vim.fn.writefile({ '{"devDependencies": {"prettier": "^3.0.0"}}' }, dir .. "/package.json")
+    assert.is_true(jb.applies(buffer("src/a.ts", "typescript")))
+    vim.fn.writefile({ '{"prettier": {"semi": false}}' }, dir .. "/package.json")
+    assert.is_false(jb.applies(buffer("src/b.ts", "typescript")))
+  end)
+
+  it("cai no Prettier quando o PyCharm não está instalado", function()
+    vim.g.jetbrains_formatter = "/nao/existe/pycharm"
+    assert.is_false(jb.applies(buffer("a.ts", "typescript")))
+  end)
+
+  it("o conform escolhe jetbrains ou o Prettier conforme o projeto", function()
+    assert.same({ "jetbrains" }, by_ft.typescript(buffer("a.ts", "typescript")))
+    assert.same({ "jetbrains" }, by_ft.vue(buffer("A.vue", "vue")))
+    assert.same({ "jetbrains" }, by_ft.markdown(buffer("a.md", "markdown")))
+    vim.fn.writefile({ "{}" }, dir .. "/.prettierrc")
+    assert.same({ "prettier" }, by_ft.typescript(buffer("b.ts", "typescript")))
+    assert.same({ "prettier", "md_table_sep" }, by_ft.markdown(buffer("b.md", "markdown")))
+  end)
+
+  it("gera o idea.properties com config, cache e log isolados do PyCharm aberto", function()
+    local content = table.concat(vim.fn.readfile(jb.properties_file()), "\n")
+    for _, key in ipairs({ "idea.config.path=", "idea.system.path=", "idea.log.path=" }) do
+      assert.truthy(content:find(key, 1, true), key)
+    end
+  end)
 end)
 
 describe("plugins/python-tools", function()
