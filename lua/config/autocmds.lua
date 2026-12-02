@@ -11,6 +11,9 @@ require("config.lsp_autoinstall")
 -- Rastro visual do cursor (config/cursor_animation.lua)
 require("config.cursor_animation").setup()
 
+-- Indent guides em cores discretas, recalculadas a cada tema (config/indent_colors.lua)
+require("config.indent_colors").setup()
+
 -- Auto-reload: recarregar buffers quando arquivos sao modificados externamente
 local auto_reload_group = vim.api.nvim_create_augroup("auto_reload_files", { clear = true })
 
