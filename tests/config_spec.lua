@@ -433,6 +433,28 @@ describe("plugins/formatting (conform)", function()
     assert.same({ "format", "-allowDefaults", "$FILENAME" }, jetbrains.args)
     assert.truthy(jetbrains.env().PYCHARM_PROPERTIES:match("idea%.properties$"))
   end)
+
+  it("markdownlint_fix corrige o markdown de verdade com o config global", function()
+    local fix = conform.opts.formatters.markdownlint_fix
+    local mason = vim.fn.stdpath("data") .. "/mason/bin/markdownlint-cli2"
+    local exe = vim.fn.executable(fix.command) == 1 and fix.command or mason
+    if vim.fn.executable(exe) == 0 then
+      pending("[SKIP] markdownlint-cli2 não instalado")
+      return
+    end
+    assert.is_false(fix.stdin)
+    -- Nome com ponto, como o arquivo temporário do conform (.conform.<n>.<arquivo>).
+    local file = vim.fn.tempname() .. "/.conform.1.a.md"
+    vim.fn.mkdir(vim.fn.fnamemodify(file, ":h"), "p")
+    vim.fn.writefile({ "# T", "", "", "texto", "## x", "linha" }, file)
+    local args = vim.tbl_map(function(arg)
+      return arg == "$FILENAME" and file or arg
+    end, fix.args)
+    local result = vim.system(vim.list_extend({ exe }, args)):wait()
+    assert.truthy(vim.tbl_contains(fix.exit_codes, result.code), result.stderr)
+    assert.same({ "# T", "", "texto", "", "## x", "", "linha" }, vim.fn.readfile(file))
+    vim.fn.delete(vim.fn.fnamemodify(file, ":h"), "rf")
+  end)
 end)
 
 describe("config/jetbrains_format (estilo PyCharm)", function()
@@ -492,10 +514,25 @@ describe("config/jetbrains_format (estilo PyCharm)", function()
   it("o conform escolhe jetbrains ou o Prettier conforme o projeto", function()
     assert.same({ "jetbrains" }, by_ft.typescript(buffer("a.ts", "typescript")))
     assert.same({ "jetbrains" }, by_ft.vue(buffer("A.vue", "vue")))
-    assert.same({ "jetbrains" }, by_ft.markdown(buffer("a.md", "markdown")))
+    assert.same({ "jetbrains", "markdownlint_fix" }, by_ft.markdown(buffer("a.md", "markdown")))
     vim.fn.writefile({ "{}" }, dir .. "/.prettierrc")
     assert.same({ "prettier" }, by_ft.typescript(buffer("b.ts", "typescript")))
-    assert.same({ "prettier", "md_table_sep" }, by_ft.markdown(buffer("b.md", "markdown")))
+    assert.same({ "prettier", "md_table_sep", "markdownlint_fix" }, by_ft.markdown(buffer("b.md", "markdown")))
+  end)
+
+  it("a formatação em segundo plano usa os formatters do filetype (markdown inclui o lint --fix)", function()
+    local captured
+    local original = package.loaded.conform
+    package.loaded.conform = {
+      format = function(opts)
+        captured = opts
+      end,
+    }
+    local ok, err = pcall(jb.format, buffer("a.md", "markdown"))
+    package.loaded.conform = original
+    assert(ok, err)
+    assert.is_nil(captured.formatters) -- sem lista fixa: o conform resolve formatters_by_ft
+    assert.is_true(captured.async)
   end)
 
   it("o save formata em segundo plano, exceto .vue (o CLI diverge do IDE no template)", function()

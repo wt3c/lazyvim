@@ -132,7 +132,8 @@ function M.format(bufnr, opts)
     return
   end
   state.jetbrains_format_running = true
-  require("conform").format({ bufnr = bufnr, async = true, formatters = { "jetbrains" } }, function(err, did_edit)
+  -- Sem lista fixa: o formatters_by_ft resolve "jetbrains" e os extras do filetype (no markdown, o lint --fix).
+  require("conform").format({ bufnr = bufnr, async = true }, function(err, did_edit)
     if not vim.api.nvim_buf_is_valid(bufnr) then
       return
     end

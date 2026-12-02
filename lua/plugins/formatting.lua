@@ -44,7 +44,11 @@ return {
         html = pycharm_or({ "prettier" }),
         css = pycharm_or({ "prettier" }),
         scss = pycharm_or({ "prettier" }),
-        markdown = pycharm_or({ "prettier", "md_table_sep" }),
+        -- markdownlint_fix por último: corrige o lint (markdownlint-cli2 --fix) depois do formatador.
+        markdown = function(bufnr)
+          local base = jetbrains_format.applies(bufnr) and { "jetbrains" } or { "prettier", "md_table_sep" }
+          return vim.list_extend(base, { "markdownlint_fix" })
+        end,
       },
       formatters = {
         jetbrains = jetbrains_format.formatter(),
@@ -64,6 +68,20 @@ return {
         },
         shfmt = {
           prepend_args = { "-i", "2", "-bn", "-ci", "-sr" },
+        },
+        -- Corrige o lint no save e no <leader>cf, com o mesmo config global do nvim-lint (markdown-tools.lua).
+        -- Nome próprio: o "markdownlint-cli2" do extra do LazyVim só roda se já houver diagnóstico no buffer.
+        markdownlint_fix = {
+          command = "markdownlint-cli2",
+          args = {
+            "--config",
+            vim.fn.expand("~/.config/nvim/.markdownlint-cli2.jsonc"),
+            "--no-globs",
+            "--fix",
+            "$FILENAME",
+          },
+          stdin = false,
+          exit_codes = { 0, 1 }, -- 1: corrigiu o que dava, mas sobrou erro que o --fix não resolve
         },
         -- Convert table separator rows to match PyCharm style:
         -- | --- | --- |  →  |---|---|  (spaces become dashes, same column width)
