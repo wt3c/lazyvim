@@ -610,6 +610,12 @@ describe("plugins/modern-ui", function()
     assert.same(full, indent.scope.hl)
   end)
 
+  it("anima o scope devagar, do cursor para fora", function()
+    local animate = find_plugin(specs, "folke/snacks.nvim").opts.indent.animate
+    assert.equals("out", animate.style)
+    assert.same({ step = 40, total = 800 }, animate.duration)
+  end)
+
   it("autocmds.lua ativa as cores discretas das indent guides", function()
     assert.truthy(read("lua/config/autocmds.lua"):find('require("config.indent_colors").setup()', 1, true))
   end)

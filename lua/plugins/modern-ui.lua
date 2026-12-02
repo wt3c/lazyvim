@@ -52,6 +52,11 @@ return {
     "folke/snacks.nvim",
     opts = {
       indent = {
+        -- Desenho do scope mais lento que o padrão (20 ms/linha, 500 ms), do cursor para fora.
+        animate = {
+          style = "out",
+          duration = { step = 40, total = 800 },
+        },
         indent = {
           hl = {
             "IndentGuideDim1",
