@@ -599,6 +599,16 @@ describe("plugins/modern-ui", function()
     assert.is_nil(find_plugin(specs, "nvim-mini/mini.indentscope"))
   end)
 
+  it("indent guides coloridas por nível (rainbow) e scope destacado", function()
+    local indent = find_plugin(specs, "folke/snacks.nvim").opts.indent
+    local expected = {}
+    for i = 1, 8 do
+      expected[i] = "SnacksIndent" .. i
+    end
+    assert.same(expected, indent.indent.hl)
+    assert.equals("SnacksIndentScope", indent.scope.hl)
+  end)
+
   it("which-key usa o spec padrão do LazyVim, sem override local", function()
     assert.is_nil(find_plugin(specs, "folke/which-key.nvim"))
   end)

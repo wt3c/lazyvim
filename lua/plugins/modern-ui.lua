@@ -45,6 +45,29 @@ return {
   -- NOTE: indent guides + scope sao fornecidos pelo snacks.indent (default do
   -- LazyVim). Nao adicionar mini.indentscope para evitar scope duplicado.
 
+  -- Indent guides coloridas por nível (rainbow). SnacksIndent1..8 já vêm
+  -- ligados às cores Diagnostic* pelo próprio snacks, então seguem o tema.
+  {
+    "folke/snacks.nvim",
+    opts = {
+      indent = {
+        indent = {
+          hl = {
+            "SnacksIndent1",
+            "SnacksIndent2",
+            "SnacksIndent3",
+            "SnacksIndent4",
+            "SnacksIndent5",
+            "SnacksIndent6",
+            "SnacksIndent7",
+            "SnacksIndent8",
+          },
+        },
+        scope = { hl = "SnacksIndentScope" },
+      },
+    },
+  },
+
   -- Colorizer: Show colors in code
   {
     "NvChad/nvim-colorizer.lua",
