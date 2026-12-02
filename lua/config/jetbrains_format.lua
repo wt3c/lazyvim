@@ -88,6 +88,11 @@ function M.applies(bufnr)
   if path == "" or not filetype_set[vim.bo[bufnr].filetype] or not M.command() then
     return false
   end
+  -- Markdown nos `ignores` do repo não é formatado (config/markdownlint.lua); sem este corte, o save e o
+  -- <leader>cf chamariam o conform sem formatter e acusariam falha.
+  if vim.bo[bufnr].filetype == "markdown" and require("config.markdownlint").ignored(path) then
+    return false
+  end
   return not has_prettier_config(path)
 end
 
