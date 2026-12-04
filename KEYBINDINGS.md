@@ -360,6 +360,8 @@ No modo Insert, enquanto o menu de sugestões está aberto:
 - `<leader>fn` - Novo arquivo
 - `<leader>fR` - Renomear arquivo (avisa o LSP para atualizar imports)
 - `<leader>fD` - Deletar arquivo (vai para a lixeira quando `gio`/`trash` existe)
+- `<leader>fo` - Abrir a pasta do arquivo no gerenciador de arquivos (`xdg-open`; o `gx` nativo abre o caminho sob o
+  cursor, não a pasta)
 
 ---
 

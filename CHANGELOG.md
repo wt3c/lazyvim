@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+### Abrir a pasta no gerenciador de arquivos
+
+- `<leader>fo` abre a pasta do arquivo atual no gerenciador de arquivos padrão (`vim.ui.open` → `xdg-open`).
+
 ### Formatação no estilo do PyCharm
 
 - Web (TS/JS/Vue/CSS/HTML/JSON/YAML) e markdown usam o formatador de linha de comando do PyCharm (`pycharm format`,

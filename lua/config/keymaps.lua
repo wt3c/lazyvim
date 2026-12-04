@@ -279,6 +279,20 @@ vim.keymap.set("n", "<leader>fD", function()
   end)
 end, { desc = "Delete File" })
 
+-- Abre a pasta do arquivo atual no gerenciador de arquivos padrão (xdg-open → Folio no Omarchy).
+-- O `gx` nativo abre o caminho sob o cursor com o app do tipo dele, não a pasta do arquivo.
+vim.keymap.set("n", "<leader>fo", function()
+  local file = vim.api.nvim_buf_get_name(0)
+  if file == "" then
+    vim.notify("O buffer atual ainda não tem arquivo", vim.log.levels.ERROR)
+    return
+  end
+  local _, err = vim.ui.open(vim.fs.dirname(file))
+  if err then
+    vim.notify("Não foi possível abrir a pasta: " .. err, vim.log.levels.ERROR)
+  end
+end, { desc = "Open Folder in File Manager" })
+
 -- Format file (via conform.nvim, com fallback para LSP)
 vim.keymap.set("n", "<leader>fm", function()
   require("conform").format({ async = true, lsp_format = "fallback" })

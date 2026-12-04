@@ -83,7 +83,39 @@ return function(check)
     vim.api.nvim_buf_is_valid(other) and vim.bo[other].buflisted
   )
   vim.fn.delete(root, "rf")
-  for _, buf in ipairs({ first, second, current, target, other }) do
+
+  -- <leader>fo: abre a pasta do arquivo atual no gerenciador de arquivos (vim.ui.open simulado).
+  local ui_open = vim.ui.open
+  local opened = {}
+  vim.ui.open = function(path)
+    opened[#opened + 1] = path
+    return nil, nil
+  end
+  local folder = vim.fn.tempname()
+  vim.fn.mkdir(folder, "p")
+  vim.cmd.edit(vim.fn.fnameescape(folder .. "/pasta.txt"))
+  local in_folder = vim.api.nvim_get_current_buf()
+  local open_folder = vim.fn.maparg(" fo", "n", false, true)
+  ok = pcall(open_folder.callback)
+  check("<leader>fo abre a pasta do arquivo atual", ok and opened[1] == folder)
+  local unnamed = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_set_current_buf(unnamed)
+  -- O erro esperado vai para um notify simulado; o real gravaria em v:errmsg no headless.
+  local notify = vim.notify
+  local level
+  vim.notify = function(_, lvl)
+    level = lvl
+  end
+  ok = pcall(open_folder.callback)
+  vim.notify = notify
+  check(
+    "<leader>fo avisa e não abre nada em buffer sem arquivo",
+    ok and #opened == 1 and level == vim.log.levels.ERROR
+  )
+  vim.ui.open = ui_open
+  vim.fn.delete(folder, "rf")
+
+  for _, buf in ipairs({ first, second, current, target, other, in_folder, unnamed }) do
     if vim.api.nvim_buf_is_valid(buf) then
       vim.api.nvim_buf_delete(buf, { force = true })
     end
