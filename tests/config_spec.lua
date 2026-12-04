@@ -447,10 +447,12 @@ describe("plugins/formatting (conform)", function()
     local file = vim.fn.tempname() .. "/.conform.1.a.md"
     vim.fn.mkdir(vim.fn.fnamemodify(file, ":h"), "p")
     vim.fn.writefile({ "# T", "", "", "texto", "## x", "linha" }, file)
+    -- args e cwd são funções (self, ctx), como o conform as chama: o config depende do repositório do arquivo.
+    local ctx = { filename = file }
     local args = vim.tbl_map(function(arg)
       return arg == "$FILENAME" and file or arg
-    end, fix.args)
-    local result = vim.system(vim.list_extend({ exe }, args)):wait()
+    end, fix.args(fix, ctx))
+    local result = vim.system(vim.list_extend({ exe }, args), { cwd = fix.cwd(fix, ctx) }):wait()
     assert.truthy(vim.tbl_contains(fix.exit_codes, result.code), result.stderr)
     assert.same({ "# T", "", "texto", "", "## x", "", "linha" }, vim.fn.readfile(file))
     vim.fn.delete(vim.fn.fnamemodify(file, ":h"), "rf")
