@@ -1,1 +1,1 @@
-/home/welington_souza/workspace/seshat/editor/nvim/seshat.lua
+/mnt/GERAL/workspace/seshat/editor/nvim/seshat.lua
